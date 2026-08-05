@@ -13,6 +13,9 @@ import {
   type AssessmentResult,
 } from '../lib/bodyfat';
 import { seo, canonicalUrl } from '../lib/seo';
+import { FAQ_ITEMS } from '../lib/faq';
+import { Faq } from '../components/Faq';
+import { ProtocolGuide } from '../components/ProtocolGuide';
 import { Button } from '../components/Button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../components/Card';
 import { BodyMap } from '../components/BodyMap';
@@ -47,6 +50,18 @@ const STRUCTURED_DATA = {
     'Conversão de densidade por Siri, Brozek e Behnke',
     'Classificação do percentual de gordura por faixa',
   ],
+};
+
+// Derivado de FAQ_ITEMS, que também alimenta a seção visível: o Google exige
+// que o FAQPage corresponda ao conteúdo renderizado na página.
+const FAQ_STRUCTURED_DATA = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQ_ITEMS.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer },
+  })),
 };
 
 const parseNum = (value: string): number => {
@@ -161,6 +176,10 @@ function Home() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_STRUCTURED_DATA) }}
       />
       <header className="border-b border-line-light bg-white/80 backdrop-blur-sm sticky top-0 z-40">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -423,6 +442,9 @@ function Home() {
             )}
           </div>
         </div>
+
+        <ProtocolGuide />
+        <Faq />
       </main>
 
       <footer className="border-t border-line-light mt-16">
