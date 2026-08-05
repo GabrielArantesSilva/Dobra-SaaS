@@ -3,6 +3,7 @@
   "installCommand": "pnpm install",
   "buildCommand": "pnpm build",
   "regions": ["gru1"],
+
   "headers": [
     {
       "source": "/assets/(.*)",

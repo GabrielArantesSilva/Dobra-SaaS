@@ -15,6 +15,7 @@ const config = defineConfig({
     nitro({
       preset: 'vercel',
       node: '20.x',
+
     }),
     viteReact(),
     tailwindcss(),
