@@ -22,7 +22,7 @@ function ProfilePage() {
     queryFn: getProfile,
   });
 
-  const { data: stats } = useQuery({
+  const { data: statsResponse } = useQuery({
     queryKey: ['profileStats'],
     queryFn: getProfileStats,
   });
@@ -56,6 +56,7 @@ function ProfilePage() {
   }
 
   const profile = profileResponse?.data;
+  const stats = statsResponse?.data;
   const initials = (profile?.full_name ?? user?.email ?? '?')
     .split(' ')
     .map((w: string) => w[0])
@@ -163,10 +164,20 @@ function ProfilePage() {
             </div>
           </form>
           {updateMutation.isSuccess && (
-            <Toast message="Perfil atualizado!" variant="success" duration={3000} />
+            <Toast
+              message="Perfil atualizado!"
+              variant="success"
+              onClose={() => updateMutation.reset()}
+              duration={3000}
+            />
           )}
           {updateMutation.isError && (
-            <Toast message="Erro ao atualizar. Tente novamente." variant="error" duration={4000} />
+            <Toast
+              message="Erro ao atualizar. Tente novamente."
+              variant="error"
+              onClose={() => updateMutation.reset()}
+              duration={4000}
+            />
           )}
         </CardContent>
       </Card>
