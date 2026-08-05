@@ -34,7 +34,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'Qual o percentual de gordura corporal considerado ideal?',
     answer:
-      'Esta calculadora usa como referência a faixa de 8% a 20% para homens e de 21% a 33% para mulheres. Abaixo disso o resultado é classificado como baixo, e acima como sobrepeso ou elevado. Faixas de referência variam conforme a fonte, a idade e o nível de treino do avaliado, então o número deve ser lido junto do contexto, nunca isolado.',
+      'Esta calculadora usa como referência a faixa de 10% a 15% para homens e de 20% a 25% para mulheres. Abaixo disso o resultado é classificado como baixo; acima, como sobrepeso até 25% nos homens e até 39% nas mulheres, e elevado a partir daí. Faixas de referência variam conforme a fonte, a idade e o nível de treino do avaliado, então o número deve ser lido junto do contexto, nunca isolado.',
   },
   {
     question: 'Preciso de adipômetro para usar a calculadora?',

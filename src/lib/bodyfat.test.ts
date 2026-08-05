@@ -23,18 +23,18 @@ describe('bodyfat calculations', () => {
 
   describe('classifyBodyFat', () => {
     describe('male', () => {
-      it('Baixo: < 8%', () => { expect(classifyBodyFat(5, 'male').band).toBe('low'); expect(classifyBodyFat(7.9, 'male').band).toBe('low'); });
-      it('Ideal: 8–20%', () => { expect(classifyBodyFat(8, 'male').band).toBe('ideal'); expect(classifyBodyFat(15, 'male').band).toBe('ideal'); expect(classifyBodyFat(19.9, 'male').band).toBe('ideal'); });
-      it('Sobrepeso: 20–25%', () => { expect(classifyBodyFat(20, 'male').band).toBe('overweight'); expect(classifyBodyFat(22, 'male').band).toBe('overweight'); expect(classifyBodyFat(24.9, 'male').band).toBe('overweight'); });
+      it('Baixo: < 10%', () => { expect(classifyBodyFat(5, 'male').band).toBe('low'); expect(classifyBodyFat(9.9, 'male').band).toBe('low'); });
+      it('Ideal: 10–15%', () => { expect(classifyBodyFat(10, 'male').band).toBe('ideal'); expect(classifyBodyFat(12, 'male').band).toBe('ideal'); expect(classifyBodyFat(14.9, 'male').band).toBe('ideal'); });
+      it('Sobrepeso: 15–25%', () => { expect(classifyBodyFat(15, 'male').band).toBe('overweight'); expect(classifyBodyFat(20, 'male').band).toBe('overweight'); expect(classifyBodyFat(24.9, 'male').band).toBe('overweight'); });
       it('Elevado: >= 25%', () => { expect(classifyBodyFat(25, 'male').band).toBe('high'); expect(classifyBodyFat(30, 'male').band).toBe('high'); });
     });
     describe('female', () => {
-      it('Baixo: < 21%', () => { expect(classifyBodyFat(15, 'female').band).toBe('low'); expect(classifyBodyFat(20.9, 'female').band).toBe('low'); });
-      it('Ideal: 21–33%', () => { expect(classifyBodyFat(21, 'female').band).toBe('ideal'); expect(classifyBodyFat(25, 'female').band).toBe('ideal'); expect(classifyBodyFat(32.9, 'female').band).toBe('ideal'); });
-      it('Sobrepeso: 33–39%', () => { expect(classifyBodyFat(33, 'female').band).toBe('overweight'); expect(classifyBodyFat(35, 'female').band).toBe('overweight'); expect(classifyBodyFat(38.9, 'female').band).toBe('overweight'); });
+      it('Baixo: < 20%', () => { expect(classifyBodyFat(15, 'female').band).toBe('low'); expect(classifyBodyFat(19.9, 'female').band).toBe('low'); });
+      it('Ideal: 20–25%', () => { expect(classifyBodyFat(20, 'female').band).toBe('ideal'); expect(classifyBodyFat(22, 'female').band).toBe('ideal'); expect(classifyBodyFat(24.9, 'female').band).toBe('ideal'); });
+      it('Sobrepeso: 25–39%', () => { expect(classifyBodyFat(25, 'female').band).toBe('overweight'); expect(classifyBodyFat(33, 'female').band).toBe('overweight'); expect(classifyBodyFat(38.9, 'female').band).toBe('overweight'); });
       it('Elevado: >= 39%', () => { expect(classifyBodyFat(39, 'female').band).toBe('high'); expect(classifyBodyFat(45, 'female').band).toBe('high'); });
     });
-    it('returns correct label and color', () => { const result = classifyBodyFat(15, 'male'); expect(result.label).toBe('Ideal'); expect(result.color).toBe('#22c55e'); });
+    it('returns correct label and color', () => { const result = classifyBodyFat(12, 'male'); expect(result.label).toBe('Ideal'); expect(result.color).toBe('#22c55e'); });
   });
 
   describe('calculateAssessment (integration)', () => {

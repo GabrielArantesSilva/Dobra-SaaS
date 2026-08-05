@@ -145,15 +145,15 @@ export interface ClassificationResult {
 
 const CLASSIFICATION_TABLE: Record<Sex, ClassificationResult[]> = {
   male: [
-    { band: 'low', label: 'Baixo', color: '#3b82f6', max: 8 },
-    { band: 'ideal', label: 'Ideal', color: '#22c55e', min: 8, max: 20 },
-    { band: 'overweight', label: 'Sobrepeso', color: '#f59e0b', min: 20, max: 25 },
+    { band: 'low', label: 'Baixo', color: '#3b82f6', max: 10 },
+    { band: 'ideal', label: 'Ideal', color: '#22c55e', min: 10, max: 15 },
+    { band: 'overweight', label: 'Sobrepeso', color: '#f59e0b', min: 15, max: 25 },
     { band: 'high', label: 'Elevado', color: '#ef4444', min: 25 },
   ],
   female: [
-    { band: 'low', label: 'Baixo', color: '#3b82f6', max: 21 },
-    { band: 'ideal', label: 'Ideal', color: '#22c55e', min: 21, max: 33 },
-    { band: 'overweight', label: 'Sobrepeso', color: '#f59e0b', min: 33, max: 39 },
+    { band: 'low', label: 'Baixo', color: '#3b82f6', max: 20 },
+    { band: 'ideal', label: 'Ideal', color: '#22c55e', min: 20, max: 25 },
+    { band: 'overweight', label: 'Sobrepeso', color: '#f59e0b', min: 25, max: 39 },
     { band: 'high', label: 'Elevado', color: '#ef4444', min: 39 },
   ],
 };
