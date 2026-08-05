@@ -14,8 +14,6 @@ const config = defineConfig({
     tanstackStart(),
     nitro({
       preset: 'vercel',
-      node: '20.x',
-
     }),
     viteReact(),
     tailwindcss(),

@@ -11,7 +11,7 @@
   "scripts": {
     "dev": "vite dev --port 3000",
     "generate-routes": "tsr generate",
-    "build": "vite build",
+    "build": "vite build && node -e \"const f=require('fs'),p='.vercel/output/functions/__server.func/.vc-config.json';if(f.existsSync(p)){const c=JSON.parse(f.readFileSync(p));c.runtime='nodejs20.x';f.writeFileSync(p,JSON.stringify(c,null,2))}\"",
     "start": "node dist/server/index.mjs",
     "preview": "vite preview"
   },
