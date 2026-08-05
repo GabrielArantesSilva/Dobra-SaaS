@@ -15,7 +15,10 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ProtectedClientesRouteImport } from './routes/_protected/clientes'
 import { Route as ProtectedDashboardRouteImport } from './routes/_protected/dashboard'
+import { Route as ProtectedPlanosRouteImport } from './routes/_protected/planos'
+import { Route as ProtectedProfileRouteImport } from './routes/_protected/profile'
 import { Route as ProtectedAvaliacaoNovaRouteImport } from './routes/_protected/avaliacao/nova'
+import { Route as ProtectedClientesIndexRouteImport } from './routes/_protected/clientes/index'
 import { Route as ProtectedClientesClientIdRouteImport } from './routes/_protected/clientes.$clientId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -47,10 +50,25 @@ const ProtectedDashboardRoute = ProtectedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => ProtectedRoute,
 } as any)
+const ProtectedPlanosRoute = ProtectedPlanosRouteImport.update({
+  id: '/planos',
+  path: '/planos',
+  getParentRoute: () => ProtectedRoute,
+} as any)
+const ProtectedProfileRoute = ProtectedProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => ProtectedRoute,
+} as any)
 const ProtectedAvaliacaoNovaRoute = ProtectedAvaliacaoNovaRouteImport.update({
   id: '/avaliacao/nova',
   path: '/avaliacao/nova',
   getParentRoute: () => ProtectedRoute,
+} as any)
+const ProtectedClientesIndexRoute = ProtectedClientesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ProtectedClientesRoute,
 } as any)
 const ProtectedClientesClientIdRoute =
   ProtectedClientesClientIdRouteImport.update({
@@ -65,17 +83,22 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/clientes': typeof ProtectedClientesRouteWithChildren
   '/dashboard': typeof ProtectedDashboardRoute
+  '/planos': typeof ProtectedPlanosRoute
+  '/profile': typeof ProtectedProfileRoute
   '/avaliacao/nova': typeof ProtectedAvaliacaoNovaRoute
   '/clientes/$clientId': typeof ProtectedClientesClientIdRoute
+  '/clientes/': typeof ProtectedClientesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/clientes': typeof ProtectedClientesRouteWithChildren
   '/dashboard': typeof ProtectedDashboardRoute
+  '/planos': typeof ProtectedPlanosRoute
+  '/profile': typeof ProtectedProfileRoute
   '/avaliacao/nova': typeof ProtectedAvaliacaoNovaRoute
   '/clientes/$clientId': typeof ProtectedClientesClientIdRoute
+  '/clientes': typeof ProtectedClientesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -85,8 +108,11 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/_protected/clientes': typeof ProtectedClientesRouteWithChildren
   '/_protected/dashboard': typeof ProtectedDashboardRoute
+  '/_protected/planos': typeof ProtectedPlanosRoute
+  '/_protected/profile': typeof ProtectedProfileRoute
   '/_protected/avaliacao/nova': typeof ProtectedAvaliacaoNovaRoute
   '/_protected/clientes/$clientId': typeof ProtectedClientesClientIdRoute
+  '/_protected/clientes/': typeof ProtectedClientesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -96,17 +122,22 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/clientes'
     | '/dashboard'
+    | '/planos'
+    | '/profile'
     | '/avaliacao/nova'
     | '/clientes/$clientId'
+    | '/clientes/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/login'
     | '/reset-password'
-    | '/clientes'
     | '/dashboard'
+    | '/planos'
+    | '/profile'
     | '/avaliacao/nova'
     | '/clientes/$clientId'
+    | '/clientes'
   id:
     | '__root__'
     | '/'
@@ -115,8 +146,11 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/_protected/clientes'
     | '/_protected/dashboard'
+    | '/_protected/planos'
+    | '/_protected/profile'
     | '/_protected/avaliacao/nova'
     | '/_protected/clientes/$clientId'
+    | '/_protected/clientes/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -170,12 +204,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedDashboardRouteImport
       parentRoute: typeof ProtectedRoute
     }
+    '/_protected/planos': {
+      id: '/_protected/planos'
+      path: '/planos'
+      fullPath: '/planos'
+      preLoaderRoute: typeof ProtectedPlanosRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
+    '/_protected/profile': {
+      id: '/_protected/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProtectedProfileRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
     '/_protected/avaliacao/nova': {
       id: '/_protected/avaliacao/nova'
       path: '/avaliacao/nova'
       fullPath: '/avaliacao/nova'
       preLoaderRoute: typeof ProtectedAvaliacaoNovaRouteImport
       parentRoute: typeof ProtectedRoute
+    }
+    '/_protected/clientes/': {
+      id: '/_protected/clientes/'
+      path: '/'
+      fullPath: '/clientes/'
+      preLoaderRoute: typeof ProtectedClientesIndexRouteImport
+      parentRoute: typeof ProtectedClientesRoute
     }
     '/_protected/clientes/$clientId': {
       id: '/_protected/clientes/$clientId'
@@ -189,10 +244,12 @@ declare module '@tanstack/react-router' {
 
 interface ProtectedClientesRouteChildren {
   ProtectedClientesClientIdRoute: typeof ProtectedClientesClientIdRoute
+  ProtectedClientesIndexRoute: typeof ProtectedClientesIndexRoute
 }
 
 const ProtectedClientesRouteChildren: ProtectedClientesRouteChildren = {
   ProtectedClientesClientIdRoute: ProtectedClientesClientIdRoute,
+  ProtectedClientesIndexRoute: ProtectedClientesIndexRoute,
 }
 
 const ProtectedClientesRouteWithChildren =
@@ -201,12 +258,16 @@ const ProtectedClientesRouteWithChildren =
 interface ProtectedRouteChildren {
   ProtectedClientesRoute: typeof ProtectedClientesRouteWithChildren
   ProtectedDashboardRoute: typeof ProtectedDashboardRoute
+  ProtectedPlanosRoute: typeof ProtectedPlanosRoute
+  ProtectedProfileRoute: typeof ProtectedProfileRoute
   ProtectedAvaliacaoNovaRoute: typeof ProtectedAvaliacaoNovaRoute
 }
 
 const ProtectedRouteChildren: ProtectedRouteChildren = {
   ProtectedClientesRoute: ProtectedClientesRouteWithChildren,
   ProtectedDashboardRoute: ProtectedDashboardRoute,
+  ProtectedPlanosRoute: ProtectedPlanosRoute,
+  ProtectedProfileRoute: ProtectedProfileRoute,
   ProtectedAvaliacaoNovaRoute: ProtectedAvaliacaoNovaRoute,
 }
 

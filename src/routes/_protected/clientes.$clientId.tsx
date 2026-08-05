@@ -1,52 +1,46 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Plus, Trash2, ClipboardList, Calendar, Mail, Phone, User } from 'lucide-react';
-import { getClient, getAssessmentsByClient, deleteAssessment } from '../../lib/data';
-import { PROTOCOL_LABELS, FORMULA_LABELS, SEX_LABELS } from '../../lib/bodyfat';
+import { useQuery } from '@tanstack/react-query';
+import { useState, useCallback } from 'react';
+import { ArrowLeft, Plus, Calendar, Mail, Phone, User } from 'lucide-react';
+import { getClient, getAssessmentsByClient } from '../../lib/data';
+import { PROTOCOL_LABELS, FORMULA_LABELS, SEX_LABELS, FOLDS } from '../../lib/bodyfat';
+import { getBandColor, getBandLabel } from '../../lib/classification';
 import { Button } from '../../components/Button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../../components/Card';
-import { cn } from '../../utils/cn';
+import { BodyMap } from '../../components/BodyMap';
+import { EvolutionChart } from '../../components/EvolutionChart';
+import { Toast, hasToastBeenSeen, markToastAsSeen } from '../../components/Toast';
 
 export const Route = createFileRoute('/_protected/clientes/$clientId')({
   component: ClienteDetailPage,
+  validateSearch: (search: Record<string, unknown>) => ({
+    saved: search.saved === true || search.saved === 'true',
+  }),
 });
-
-const CLASSIFICATION_STYLES: Record<string, string> = {
-  low: 'bg-blue-100 text-blue-800',
-  ideal: 'bg-green-100 text-green-800',
-  overweight: 'bg-yellow-100 text-yellow-800',
-  high: 'bg-red-100 text-red-800',
-};
-
-const CLASSIFICATION_LABELS: Record<string, string> = {
-  low: 'Baixo',
-  ideal: 'Ideal',
-  overweight: 'Sobrepeso',
-  high: 'Elevado',
-};
 
 function ClienteDetailPage() {
   const { clientId } = Route.useParams();
+  const { saved } = Route.useSearch();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
+  const [selectedAssessmentId, setSelectedAssessmentId] = useState<string | null>(null);
+  const [showToast, setShowToast] = useState(
+    saved && !hasToastBeenSeen(`saved_${clientId}`)
+  );
+
+  const clearSaved = useCallback(() => {
+    setShowToast(false);
+    markToastAsSeen(`saved_${clientId}`);
+    navigate({ search: undefined, replace: true });
+  }, [navigate, clientId]);
 
   const { data: clientResponse, isLoading: loadingClient } = useQuery({
     queryKey: ['client', clientId],
     queryFn: () => getClient(clientId),
   });
 
-  const { data: assessmentsResponse, isLoading: loadingAssessments } = useQuery({
+  const { data: assessmentsResponse } = useQuery({
     queryKey: ['assessments', clientId],
     queryFn: () => getAssessmentsByClient(clientId),
-  });
-
-  const deleteMutation = useMutation({
-    mutationFn: deleteAssessment,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['assessments', clientId] });
-      queryClient.invalidateQueries({ queryKey: ['recent-assessments'] });
-      queryClient.invalidateQueries({ queryKey: ['latest-assessments'] });
-    },
   });
 
   if (loadingClient) {
@@ -62,7 +56,7 @@ function ClienteDetailPage() {
   if (!client) {
     return (
       <div className="py-20 text-center">
-        <p className="text-gray-600">Aluno não encontrado</p>
+        <p className="text-ink-400">Aluno não encontrado</p>
         <Link to="/clientes" className="mt-4 inline-block">
           <Button variant="outline">Voltar para alunos</Button>
         </Link>
@@ -76,162 +70,225 @@ function ClienteDetailPage() {
     ? Math.floor((Date.now() - new Date(client.birth_date).getTime()) / (365.25 * 24 * 60 * 60 * 1000))
     : null;
 
-  const infoRows = [
-    { label: 'E-mail', value: client.email ?? '—', icon: Mail },
-    { label: 'Telefone', value: client.phone ?? '—', icon: Phone },
-    { label: 'Sexo', value: SEX_LABELS[client.sex], icon: User },
-    { label: 'Idade', value: age !== null ? `${age} anos` : '—', icon: Calendar },
-  ];
+  const selectedAssessment = selectedAssessmentId
+    ? assessments.find(a => a.id === selectedAssessmentId) ?? latest
+    : latest;
+
+  const selectedFolds = selectedAssessment
+    ? (selectedAssessment.folds as Record<string, number>)
+    : {};
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <Link to="/clientes">
-            <Button variant="ghost" size="sm">
-              <ArrowLeft className="h-4 w-4" />
-            </Button>
-          </Link>
-          <div>
-            <div className="flex items-center gap-3">
-              <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
-                <span className="text-primary font-bold text-lg">
-                  {client.name.charAt(0).toUpperCase()}
-                </span>
-              </div>
-              <div>
-                <h1 className="text-3xl font-bold text-gray-900">{client.name}</h1>
-                <p className="text-sm text-gray-500">
-                  Cadastrado em {new Date(client.created_at).toLocaleDateString('pt-BR')}
-                </p>
-              </div>
-            </div>
+      {showToast && (
+        <Toast message="Avaliação salva com sucesso!" onClose={clearSaved} />
+      )}
+
+      {/* Header — empilha no mobile */}
+      <div className="flex flex-wrap items-center gap-3">
+        <Link to="/clientes">
+          <Button variant="ghost" size="sm">
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
+        </Link>
+        <div className="flex items-center gap-3 flex-1 min-w-0">
+          <div className="h-11 w-11 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+            <span className="text-primary font-bold text-lg" style={{ fontFamily: 'var(--font-mono)' }}>
+              {client.name.charAt(0).toUpperCase()}
+            </span>
+          </div>
+          <div className="min-w-0">
+            <h1 className="text-xl font-bold text-onix truncate" style={{ fontFamily: 'var(--font-display)' }}>
+              {client.name}
+            </h1>
+            <p className="text-xs text-ink-400">
+              Cadastrado em {new Date(client.created_at).toLocaleDateString('pt-BR')}
+            </p>
           </div>
         </div>
-        <Button onClick={() => navigate({ to: '/avaliacao/nova' })}>
+        <Button onClick={() => navigate({ to: '/avaliacao/nova' })} className="w-full sm:w-auto">
           <Plus className="mr-2 h-4 w-4" />
           Nova Avaliação
         </Button>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Informações do aluno</CardTitle>
-          <CardDescription>Dados cadastrais</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {infoRows.map((row) => (
-              <div key={row.label} className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
-                <row.icon className="h-5 w-5 text-gray-400 mt-0.5" />
-                <div>
-                  <p className="text-xs text-gray-500">{row.label}</p>
-                  <p className="text-sm font-medium text-gray-900">{row.value}</p>
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* Coluna esquerda */}
+        <div className="space-y-6">
+          {/* Info do aluno */}
+          <Card>
+            <CardContent className="p-4 space-y-3">
+              {[
+                { icon: Mail, label: 'E-mail', value: client.email ?? '—' },
+                { icon: Phone, label: 'Telefone', value: client.phone ?? '—' },
+                { icon: User, label: 'Sexo', value: SEX_LABELS[client.sex] },
+                { icon: Calendar, label: 'Idade', value: age !== null ? `${age} anos` : '—' },
+              ].map((row) => (
+                <div key={row.label} className="flex items-center gap-3">
+                  <row.icon className="h-4 w-4 text-ink-300 flex-shrink-0" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs text-ink-400">{row.label}</p>
+                    <p className="text-sm text-onix truncate">{row.value}</p>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
-          {client.notes && (
-            <div className="mt-4 p-3 bg-gray-50 rounded-lg">
-              <p className="text-xs text-gray-500 mb-1">Observações</p>
-              <p className="text-sm text-gray-900">{client.notes}</p>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+              ))}
+              {client.notes && (
+                <div className="pt-2 border-t border-line-light">
+                  <p className="text-xs text-ink-400 mb-1">Observações</p>
+                  <p className="text-sm text-onix">{client.notes}</p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
 
-      {latest && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Última avaliação</CardTitle>
-            <CardDescription>{new Date(latest.created_at).toLocaleDateString('pt-BR')}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="flex flex-wrap items-center gap-6">
-              <div>
-                <p className="text-sm text-gray-500">Gordura corporal</p>
-                <p className="text-4xl font-bold text-gray-900">{latest.body_fat_percentage.toFixed(1)}%</p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <span className={cn('inline-flex items-center px-3 py-1 rounded-full text-sm font-medium', CLASSIFICATION_STYLES[latest.classification])}>
-                  {CLASSIFICATION_LABELS[latest.classification]}
-                </span>
-              </div>
-              <dl className="grid grid-cols-2 gap-x-8 gap-y-2 text-sm">
-                <dt className="text-gray-500">Protocolo</dt>
-                <dd className="font-medium text-gray-900">{PROTOCOL_LABELS[latest.protocol]}</dd>
-                <dt className="text-gray-500">Fórmula</dt>
-                <dd className="font-medium text-gray-900">{FORMULA_LABELS[latest.formula]}</dd>
-                <dt className="text-gray-500">Massa gorda</dt>
-                <dd className="font-medium text-gray-900">{latest.fat_mass.toFixed(1)} kg</dd>
-                <dt className="text-gray-500">Massa magra</dt>
-                <dd className="font-medium text-gray-900">{latest.lean_mass.toFixed(1)} kg</dd>
-                <dt className="text-gray-500">IMC</dt>
-                <dd className="font-medium text-gray-900">{latest.bmi.toFixed(1)}</dd>
-              </dl>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Histórico de avaliações</CardTitle>
-          <CardDescription>{loadingAssessments ? 'Carregando...' : `${assessments.length} avaliação(ões)`}</CardDescription>
-        </CardHeader>
-        <CardContent className="p-0">
-          {assessments.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-12 text-gray-500">
-              <ClipboardList className="h-8 w-8 mb-2" />
-              <p>Nenhuma avaliação registrada ainda</p>
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Data</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Protocolo</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fórmula</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">% Gordura</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Classificação</th>
-                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Ações</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-200">
-                  {assessments.map((assessment) => (
-                    <tr key={assessment.id} className="hover:bg-gray-50">
-                      <td className="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">
-                        {new Date(assessment.created_at).toLocaleDateString('pt-BR')}
-                      </td>
-                      <td className="px-6 py-4 text-sm text-gray-900">{PROTOCOL_LABELS[assessment.protocol]}</td>
-                      <td className="px-6 py-4 text-sm text-gray-900">{FORMULA_LABELS[assessment.formula]}</td>
-                      <td className="px-6 py-4 text-sm font-semibold text-gray-900">
-                        {assessment.body_fat_percentage.toFixed(1)}%
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className={cn('inline-flex items-center px-2 py-1 rounded-full text-xs font-medium', CLASSIFICATION_STYLES[assessment.classification])}>
-                          {CLASSIFICATION_LABELS[assessment.classification]}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 text-right">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="text-red-600 hover:text-red-900"
-                          onClick={() => deleteMutation.mutate(assessment.id)}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </td>
-                    </tr>
+          {/* Body Map readonly */}
+          {selectedAssessment && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Mapa de dobras</CardTitle>
+                <CardDescription>
+                  {new Date(selectedAssessment.created_at).toLocaleDateString('pt-BR')}
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <BodyMap
+                  sex={client.sex}
+                  protocol={selectedAssessment.protocol}
+                  values={Object.fromEntries(
+                    Object.entries(selectedFolds).map(([k, v]) => [k, String(v)])
+                  )}
+                  mode="readonly"
+                  filter="all"
+                  showViewToggle={true}
+                />
+                <div className="mt-4 grid grid-cols-2 gap-2">
+                  {FOLDS.filter(f => {
+                    const val = selectedFolds[f.key];
+                    return val !== undefined && val > 0;
+                  }).map((fold) => (
+                    <div key={fold.key} className="flex items-center justify-between p-2 bg-paper rounded-lg">
+                      <span className="text-xs text-ink-400 truncate">{fold.label}</span>
+                      <span className="text-sm font-bold text-onix ml-2" style={{ fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums' }}>
+                        {selectedFolds[fold.key].toFixed(1)} mm
+                      </span>
+                    </div>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </div>
+                <div className="mt-3 pt-3 border-t border-line-light text-xs text-ink-400">
+                  <span className="font-semibold">Protocolo:</span> {PROTOCOL_LABELS[selectedAssessment.protocol]} ·{' '}
+                  <span className="font-semibold">Fórmula:</span> {FORMULA_LABELS[selectedAssessment.formula]}
+                </div>
+              </CardContent>
+            </Card>
           )}
-        </CardContent>
-      </Card>
+
+          {/* Resultado */}
+          {selectedAssessment && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Última avaliação</CardTitle>
+                <CardDescription>
+                  {new Date(selectedAssessment.created_at).toLocaleDateString('pt-BR')}
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="bg-deep rounded-xl p-6 text-center">
+                  <p
+                    className="text-4xl sm:text-5xl font-bold text-mint"
+                    style={{ fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums' }}
+                  >
+                    {selectedAssessment.body_fat_percentage.toFixed(1)}%
+                  </p>
+                  <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold"
+                    style={{ backgroundColor: `${getBandColor(selectedAssessment.classification)}20`, color: getBandColor(selectedAssessment.classification) }}>
+                    {getBandLabel(selectedAssessment.classification)}
+                  </div>
+                </div>
+                <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:gap-x-6">
+                  <dt className="text-ink-400">Massa gorda</dt>
+                  <dd className="text-onix text-right font-semibold" style={{ fontFamily: 'var(--font-mono)' }}>
+                    {selectedAssessment.fat_mass.toFixed(1)} kg
+                  </dd>
+                  <dt className="text-ink-400">Massa magra</dt>
+                  <dd className="text-onix text-right font-semibold" style={{ fontFamily: 'var(--font-mono)' }}>
+                    {selectedAssessment.lean_mass.toFixed(1)} kg
+                  </dd>
+                  <dt className="text-ink-400">IMC</dt>
+                  <dd className="text-onix text-right font-semibold" style={{ fontFamily: 'var(--font-mono)' }}>
+                    {selectedAssessment.bmi.toFixed(1)}
+                  </dd>
+                  <dt className="text-ink-400">Σ dobras</dt>
+                  <dd className="text-onix text-right font-semibold" style={{ fontFamily: 'var(--font-mono)' }}>
+                    {selectedAssessment.sum_folds.toFixed(1)} mm
+                  </dd>
+                </dl>
+              </CardContent>
+            </Card>
+          )}
+        </div>
+
+        {/* Coluna direita */}
+        <div className="lg:col-span-2 space-y-6">
+          <EvolutionChart assessments={assessments} />
+
+          {/* Lista de avaliações — cards no mobile */}
+          {assessments.length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Histórico</CardTitle>
+                <CardDescription>Toque numa linha para ver os detalhes</CardDescription>
+              </CardHeader>
+              <CardContent className="p-0">
+                <div className="divide-y divide-line-light">
+                  {assessments.map((a, i) => {
+                    const prev = assessments[i + 1];
+                    const delta = prev ? a.body_fat_percentage - prev.body_fat_percentage : null;
+                    const isSelected = a.id === (selectedAssessment?.id ?? latest?.id);
+
+                    return (
+                      <button
+                        key={a.id}
+                        type="button"
+                        onClick={() => setSelectedAssessmentId(a.id)}
+                        className={`w-full flex items-center gap-4 p-4 text-left transition-colors ${
+                          isSelected ? 'bg-primary/5' : 'hover:bg-paper'
+                        }`}
+                      >
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-semibold text-onix">
+                            {new Date(a.created_at).toLocaleDateString('pt-BR')}
+                          </p>
+                          <p className="text-xs text-ink-400 truncate">
+                            {PROTOCOL_LABELS[a.protocol]} · {FORMULA_LABELS[a.formula]}
+                          </p>
+                        </div>
+                        <div className="text-right flex-shrink-0">
+                          <p
+                            className="text-lg font-bold text-onix"
+                            style={{ fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums' }}
+                          >
+                            {a.body_fat_percentage.toFixed(1)}%
+                          </p>
+                          {delta !== null && (
+                            <p
+                              className={`text-xs font-semibold ${
+                                delta < 0 ? 'text-band-ideal' : delta > 0 ? 'text-band-high' : 'text-ink-400'
+                              }`}
+                              style={{ fontFamily: 'var(--font-mono)' }}
+                            >
+                              {delta > 0 ? '+' : ''}{delta.toFixed(1)} pp
+                            </p>
+                          )}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

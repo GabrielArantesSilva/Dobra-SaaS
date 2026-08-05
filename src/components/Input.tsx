@@ -11,11 +11,11 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 export const Input = forwardRef<HTMLInputElement, InputProps>(
   ({ className, label, error, helperText, id, ...props }, ref) => {
     const inputId = id || label?.toLowerCase().replace(/\s+/g, '-');
-    
+
     return (
       <div className="w-full">
         {label && (
-          <label htmlFor={inputId} className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor={inputId} className="block text-xs font-semibold text-ink-500 mb-1.5 uppercase tracking-wider">
             {label}
           </label>
         )}
@@ -23,12 +23,12 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           ref={ref}
           id={inputId}
           className={cn(
-            'flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm',
-            'placeholder:text-gray-400',
-            'focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent',
+            'flex h-11 w-full rounded-xl border border-line-light bg-white px-3 py-2 text-sm',
+            'text-onix placeholder:text-ink-300',
+            'focus:outline-none focus:ring-2 focus:ring-sea focus:border-transparent',
             'disabled:cursor-not-allowed disabled:opacity-50',
-            'transition-colors',
-            error && 'border-red-500 focus:ring-red-500',
+            'transition-colors duration-200',
+            error && 'border-band-high focus:ring-band-high',
             className
           )}
           aria-invalid={error ? 'true' : 'false'}
@@ -36,12 +36,12 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           {...props}
         />
         {error && (
-          <p id={`${inputId}-error`} className="mt-1 text-sm text-red-600" role="alert">
+          <p id={`${inputId}-error`} className="mt-1 text-sm text-band-high" role="alert">
             {error}
           </p>
         )}
         {helperText && !error && (
-          <p id={`${inputId}-helper`} className="mt-1 text-sm text-gray-500">
+          <p id={`${inputId}-helper`} className="mt-1 text-xs text-ink-400">
             {helperText}
           </p>
         )}

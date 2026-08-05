@@ -2,6 +2,9 @@
   "name": "cprojetos-pessoaisdobra-saas",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "imports": {
     "#/*": "./src/*"
   },
@@ -9,6 +12,7 @@
     "dev": "vite dev --port 3000",
     "generate-routes": "tsr generate",
     "build": "vite build",
+    "start": "node dist/server/index.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -18,8 +22,11 @@
     "@tanstack/react-start": "latest",
     "clsx": "^2.1.1",
     "lucide-react": "^1.28.0",
+    "nitro": "3.0.260610-beta",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
+    "react-muscle-highlighter": "^1.2.0",
+    "recharts": "^3.10.1",
     "tailwind-merge": "^3.6.0",
     "zod": "^4.4.3"
   },

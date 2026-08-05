@@ -6,9 +6,18 @@ import viteReact from '@vitejs/plugin-react'
 
 import tailwindcss from '@tailwindcss/vite'
 
+import { nitro } from 'nitro/vite'
+
 const config = defineConfig({
   resolve: { tsconfigPaths: true },
-  plugins: [tanstackStart(), viteReact(), tailwindcss()],
+  plugins: [
+    tanstackStart(),
+    nitro({
+      preset: 'vercel',
+    }),
+    viteReact(),
+    tailwindcss(),
+  ],
 })
 
 export default config

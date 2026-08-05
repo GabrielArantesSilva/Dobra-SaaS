@@ -148,3 +148,25 @@ export async function updateProfile(updates: Partial<Profile>): Promise<{ data: 
     .single();
   return { data, error: error as Error | null };
 }
+
+export async function getProfileStats(): Promise<{ data: { clientCount: number; assessmentCount: number } | null; error: Error | null }> {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { data: null, error: new Error('Not authenticated') };
+
+  const [clientsResult, assessmentsResult] = await Promise.all([
+    supabase.from('clients').select('id', { count: 'exact', head: true }).eq('professional_id', user.id),
+    supabase.from('assessments').select('id', { count: 'exact', head: true }).eq('professional_id', user.id),
+  ]);
+
+  if (clientsResult.error || assessmentsResult.error) {
+    return { data: null, error: new Error('Erro ao carregar estatísticas') };
+  }
+
+  return {
+    data: {
+      clientCount: clientsResult.count ?? 0,
+      assessmentCount: assessmentsResult.count ?? 0,
+    },
+    error: null,
+  };
+}

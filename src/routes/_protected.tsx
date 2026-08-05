@@ -1,16 +1,31 @@
-import { createFileRoute, Outlet, Link, useNavigate } from '@tanstack/react-router';
+import { createFileRoute, Outlet, Link, useNavigate, useMatches } from '@tanstack/react-router';
 import { useAuth } from '../hooks/useAuth';
 import { useEffect } from 'react';
 import { Button } from '../components/Button';
 import { cn } from '../utils/cn';
+import { LayoutDashboard, Users, ClipboardList, User, LogOut } from 'lucide-react';
 
 export const Route = createFileRoute('/_protected')({
   component: ProtectedLayout,
 });
 
+const navigation = [
+  { name: 'Dashboard', to: '/dashboard', icon: LayoutDashboard },
+  { name: 'Alunos', to: '/clientes', icon: Users },
+  { name: 'Nova Avaliação', to: '/avaliacao/nova', icon: ClipboardList },
+] as const;
+
+const bottomNav = [
+  { name: 'Painel', to: '/dashboard', icon: LayoutDashboard },
+  { name: 'Avaliados', to: '/clientes', icon: Users },
+  { name: 'Nova', to: '/avaliacao/nova', icon: ClipboardList },
+  { name: 'Perfil', to: '/profile', icon: User },
+] as const;
+
 function ProtectedLayout() {
   const { user, signOut, loading } = useAuth();
   const navigate = useNavigate();
+  const matches = useMatches();
 
   useEffect(() => {
     if (!loading && !user) {
@@ -20,35 +35,35 @@ function ProtectedLayout() {
 
   if (loading || !user) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center bg-ivory">
         <div className="animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent" />
       </div>
     );
   }
 
-  const navigation = [
-    { name: 'Dashboard', to: '/dashboard' },
-    { name: 'Alunos', to: '/clientes' },
-    { name: 'Nova Avaliação', to: '/avaliacao/nova' },
-  ] as const;
+  const currentPath = matches[matches.length - 1]?.pathname ?? '/dashboard';
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-white shadow-sm">
+    <div className="min-h-screen bg-ivory">
+      {/* Desktop header */}
+      <header className="hidden md:block bg-white border-b border-line-light sticky top-0 z-40">
         <nav className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" aria-label="Global">
-          <div className="flex h-16 items-center justify-between">
-            <div className="flex items-center">
-              <Link to="/dashboard" className="text-2xl font-bold text-primary">
+          <div className="flex h-14 items-center justify-between">
+            <div className="flex items-center gap-8">
+              <Link to="/dashboard" className="text-xl font-bold text-primary" style={{ fontFamily: 'var(--font-display)' }}>
                 Dobra
               </Link>
-              <div className="hidden md:ml-8 md:flex md:space-x-4">
+              <div className="flex items-center gap-1">
                 {navigation.map((item) => (
                   <Link
                     key={item.name}
                     to={item.to}
+                    search={item.to === '/avaliacao/nova' ? { reset: true } : undefined}
                     className={cn(
-                      'px-3 py-2 rounded-md text-sm font-medium transition-colors',
-                      'hover:bg-gray-100 hover:text-gray-900'
+                      'px-3 py-2 rounded-lg text-sm font-medium transition-colors',
+                      currentPath === item.to
+                        ? 'bg-primary/10 text-primary'
+                        : 'text-ink-500 hover:bg-paper hover:text-onix'
                     )}
                   >
                     {item.name}
@@ -56,18 +71,50 @@ function ProtectedLayout() {
                 ))}
               </div>
             </div>
-            <div className="flex items-center space-x-4">
-              <span className="text-sm text-gray-700">{user.email}</span>
+            <div className="flex items-center gap-3">
+              <Link to="/profile">
+                <Button variant="ghost" size="sm">
+                  <User className="mr-2 h-4 w-4" />
+                  Perfil
+                </Button>
+              </Link>
+              <span className="text-sm text-ink-400">{user.email}</span>
               <Button variant="ghost" size="sm" onClick={() => signOut()}>
-                Sair
+                <LogOut className="h-4 w-4" />
               </Button>
             </div>
           </div>
         </nav>
       </header>
-      <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+
+      {/* Main content */}
+      <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 pb-24 md:pb-6">
         <Outlet />
       </main>
+
+      {/* Mobile bottom nav — 3 abas */}
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-line-light z-40"
+        style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
+        <div className="flex items-center justify-around h-14">
+          {bottomNav.map((item) => {
+            const isActive = currentPath === item.to || currentPath.startsWith(item.to + '/');
+            return (
+              <Link
+                key={item.name}
+                to={item.to}
+                search={item.to === '/avaliacao/nova' ? { reset: true } : undefined}
+                className={cn(
+                  'flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-lg transition-colors min-w-[56px]',
+                  isActive ? 'text-primary' : 'text-ink-400'
+                )}
+              >
+                <item.icon className="h-5 w-5" />
+                <span className="text-[10px] font-semibold">{item.name}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }

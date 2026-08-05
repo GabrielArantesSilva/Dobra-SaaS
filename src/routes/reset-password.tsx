@@ -63,17 +63,19 @@ function ResetPasswordPage() {
 
   if (checking) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center bg-ivory">
         <div className="animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4 py-12">
+    <div className="min-h-screen flex items-center justify-center bg-ivory px-4 py-12">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <CardTitle className="text-3xl font-bold text-primary">Dobra</CardTitle>
+          <CardTitle className="text-2xl font-bold text-primary" style={{ fontFamily: 'var(--font-display)' }}>
+            Dobra
+          </CardTitle>
           <CardDescription>
             {isRecovery ? 'Defina sua nova senha' : 'Recupere sua senha'}
           </CardDescription>
@@ -100,12 +102,12 @@ function ResetPasswordPage() {
                 autoComplete="new-password"
               />
               {error && (
-                <div className="text-sm text-red-600 text-center" role="alert">
+                <div className="text-sm text-band-high text-center" role="alert">
                   {error}
                 </div>
               )}
               {message && (
-                <div className="text-sm text-green-600 text-center" role="status">
+                <div className="text-sm text-band-ideal text-center" role="status">
                   {message}
                 </div>
               )}
@@ -124,12 +126,12 @@ function ResetPasswordPage() {
                 autoComplete="email"
               />
               {error && (
-                <div className="text-sm text-red-600 text-center" role="alert">
+                <div className="text-sm text-band-high text-center" role="alert">
                   {error}
                 </div>
               )}
               {message && (
-                <div className="text-sm text-green-600 text-center" role="status">
+                <div className="text-sm text-band-ideal text-center" role="status">
                   {message}
                 </div>
               )}
