@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
+import { seo } from '../lib/seo';
 import { useState } from 'react';
 import { Calculator } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
@@ -7,6 +8,13 @@ import { Input } from '../components/Input';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '../components/Card';
 
 export const Route = createFileRoute('/login')({
+  head: () =>
+    seo({
+      title: 'Entrar | Dobra',
+      description: 'Acesse seu painel Dobra para gerenciar alunos e avaliações corporais.',
+      path: '/login',
+      noindex: true,
+    }),
   component: LoginPage,
 });
 

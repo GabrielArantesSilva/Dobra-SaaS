@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+
+# Área do profissional — sem valor de busca e exige login.
+Disallow: /dashboard
+Disallow: /clientes
+Disallow: /avaliacao
+Disallow: /profile
+Disallow: /planos
+Disallow: /login
+Disallow: /reset-password
+
+Sitemap: https://dobra-saa-s.vercel.app/sitemap.xml

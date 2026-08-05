@@ -2,6 +2,7 @@ import { createRootRoute, HeadContent, Outlet, Scripts } from '@tanstack/react-r
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState } from 'react';
 import { AuthProvider } from '../hooks/useAuth';
+import { seo } from '../lib/seo';
 import appCss from '../styles.css?url';
 
 function RootLayout() {
@@ -29,14 +30,11 @@ export const Route = createRootRoute({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
-      { title: 'Dobra - Avaliação Corporal' },
-      {
-        name: 'description',
-        content:
-          'Dobra - Calculadora de dobras cutâneas para profissionais de educação física. Estime o percentual de gordura corporal com protocolos cientificamente validados.',
-      },
       { name: 'theme-color', content: '#0C7E54' },
+      ...seo().meta,
     ],
+    // Sem canonical aqui: ele é por página e seria herdado errado pelas
+    // rotas filhas. Cada rota indexável declara o seu via seo({ path }).
     links: [
       { rel: 'stylesheet', href: appCss },
       { rel: 'preconnect', href: 'https://fonts.googleapis.com' },

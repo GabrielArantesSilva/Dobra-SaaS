@@ -12,6 +12,7 @@ import {
   type Sex,
   type AssessmentResult,
 } from '../lib/bodyfat';
+import { seo, canonicalUrl } from '../lib/seo';
 import { Button } from '../components/Button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../components/Card';
 import { BodyMap } from '../components/BodyMap';
@@ -19,7 +20,34 @@ import { Disclaimer } from '../components/Disclaimer';
 import { LoginGate } from '../components/LoginGate';
 import { useAuth } from '../hooks/useAuth';
 
-export const Route = createFileRoute('/')({ component: Home });
+export const Route = createFileRoute('/')({
+  head: () => seo({ path: '/' }),
+  component: Home,
+});
+
+const STRUCTURED_DATA = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Dobra — Calculadora de Dobras Cutâneas',
+  url: canonicalUrl('/'),
+  applicationCategory: 'HealthApplication',
+  operatingSystem: 'Web',
+  inLanguage: 'pt-BR',
+  isAccessibleForFree: true,
+  description:
+    'Calculadora de dobras cutâneas para estimar o percentual de gordura corporal pelos protocolos Jackson/Pollock 3 e 7 dobras e Durnin/Womersley.',
+  audience: {
+    '@type': 'Audience',
+    audienceType: 'Profissionais de educação física e nutricionistas',
+  },
+  featureList: [
+    'Protocolo Jackson/Pollock 3 dobras',
+    'Protocolo Jackson/Pollock 7 dobras',
+    'Protocolo Durnin/Womersley 4 dobras',
+    'Conversão de densidade por Siri, Brozek e Behnke',
+    'Classificação do percentual de gordura por faixa',
+  ],
+};
 
 const parseNum = (value: string): number => {
   const n = parseFloat(value);
@@ -130,6 +158,10 @@ function Home() {
 
   return (
     <div className="min-h-screen bg-ivory">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA) }}
+      />
       <header className="border-b border-line-light bg-white/80 backdrop-blur-sm sticky top-0 z-40">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex h-14 items-center justify-between">

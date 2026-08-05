@@ -1,4 +1,5 @@
 import { createFileRoute, Outlet, Link, useNavigate, useMatches } from '@tanstack/react-router';
+import { seo } from '../lib/seo';
 import { useAuth } from '../hooks/useAuth';
 import { useEffect } from 'react';
 import { Button } from '../components/Button';
@@ -6,6 +7,13 @@ import { cn } from '../utils/cn';
 import { LayoutDashboard, Users, ClipboardList, User, LogOut } from 'lucide-react';
 
 export const Route = createFileRoute('/_protected')({
+  head: () =>
+    seo({
+      title: 'Painel | Dobra',
+      description: 'Área restrita do profissional.',
+      path: '/',
+      noindex: true,
+    }),
   component: ProtectedLayout,
 });
 

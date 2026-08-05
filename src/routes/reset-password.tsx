@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
+import { seo } from '../lib/seo';
 import { useEffect, useState } from 'react';
 import { resetPassword, updatePassword, getSession } from '../lib/auth';
 import { Button } from '../components/Button';
@@ -6,6 +7,13 @@ import { Input } from '../components/Input';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../components/Card';
 
 export const Route = createFileRoute('/reset-password')({
+  head: () =>
+    seo({
+      title: 'Redefinir senha | Dobra',
+      description: 'Redefina a senha da sua conta Dobra.',
+      path: '/reset-password',
+      noindex: true,
+    }),
   component: ResetPasswordPage,
 });
 
