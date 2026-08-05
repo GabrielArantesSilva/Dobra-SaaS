@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
-import { useMemo, useState, useCallback } from 'react';
+import { useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ChevronRight, ChevronLeft, Plus } from 'lucide-react';
 import { getClients, createAssessment } from '../../../lib/data';
@@ -22,8 +22,9 @@ import { BodyMap } from '../../../components/BodyMap';
 
 export const Route = createFileRoute('/_protected/avaliacao/nova')({
   component: NovaAvaliacaoPage,
-  validateSearch: (search: Record<string, unknown>) => ({
-    reset: search.reset === true || search.reset === 'true',
+  validateSearch: (search: Record<string, unknown>): { reset?: boolean; clientId?: string } => ({
+    reset: search.reset === true || search.reset === 'true' ? true : undefined,
+    clientId: typeof search.clientId === 'string' && search.clientId ? search.clientId : undefined,
   }),
 });
 
@@ -37,10 +38,10 @@ const STEP_LABELS = ['Quem vamos medir?', 'Dados do avaliado', 'Protocolo', 'Dob
 function NovaAvaliacaoPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { reset: shouldReset } = Route.useSearch();
+  const { reset: shouldReset, clientId: preselectedClientId } = Route.useSearch();
 
   const [step, setStep] = useState(0);
-  const [clientId, setClientId] = useState('');
+  const [clientId, setClientId] = useState(preselectedClientId ?? '');
   const [sex, setSex] = useState<Sex>('male');
   const [age, setAge] = useState('');
   const [weight, setWeight] = useState('');

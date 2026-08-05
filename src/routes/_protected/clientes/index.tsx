@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Plus, Edit, Trash2, Search, Eye, ChevronRight } from 'lucide-react';
+import { Plus, Edit, Trash2, Search, Eye } from 'lucide-react';
 import { Button } from '../../../components/Button';
 import { Input } from '../../../components/Input';
 import { Select } from '../../../components/Select';
@@ -157,7 +157,8 @@ function ClientesPage() {
               return (
                 <Link
                   key={client.id}
-                  to={`/clientes/${client.id}`}
+                  to="/clientes/$clientId"
+                  params={{ clientId: client.id }}
                   className="block p-4 bg-white rounded-xl border border-line-light hover:border-sea transition-all duration-200"
                 >
                   <div className="flex items-center gap-3">
@@ -248,7 +249,7 @@ function ClientesPage() {
                           </td>
                           <td className="px-6 py-4">
                             <div className="flex items-center gap-1">
-                              <Link to={`/clientes/${client.id}`}>
+                              <Link to="/clientes/$clientId" params={{ clientId: client.id }}>
                                 <Button variant="ghost" size="sm">
                                   <Eye className="h-4 w-4" />
                                 </Button>

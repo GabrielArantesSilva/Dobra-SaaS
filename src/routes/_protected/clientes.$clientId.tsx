@@ -13,8 +13,8 @@ import { Toast, hasToastBeenSeen, markToastAsSeen } from '../../components/Toast
 
 export const Route = createFileRoute('/_protected/clientes/$clientId')({
   component: ClienteDetailPage,
-  validateSearch: (search: Record<string, unknown>) => ({
-    saved: search.saved === true || search.saved === 'true',
+  validateSearch: (search: Record<string, unknown>): { saved?: boolean } => ({
+    saved: search.saved === true || search.saved === 'true' ? true : undefined,
   }),
 });
 
