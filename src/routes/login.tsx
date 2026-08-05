@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
+import { Calculator } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { Button } from '../components/Button';
 import { Input } from '../components/Input';
@@ -11,49 +12,31 @@ export const Route = createFileRoute('/login')({
 
 function LoginPage() {
   const navigate = useNavigate();
-  const { signIn, signUp, loading } = useAuth();
-  const [isSignUp, setIsSignUp] = useState(false);
+  const { signIn, loading } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [fullName, setFullName] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
-    if (isSignUp) {
-      const { error } = await signUp(email, password, fullName);
-      if (error) setError(error.message);
-      else navigate({ to: '/dashboard' });
-    } else {
-      const { error } = await signIn(email, password);
-      if (error) setError(error.message);
-      else navigate({ to: '/dashboard' });
-    }
+    const { error } = await signIn(email, password);
+    if (error) setError(error.message);
+    else navigate({ to: '/dashboard' });
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4 py-12">
+    <div className="min-h-screen flex items-center justify-center bg-ivory px-4 py-12">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <CardTitle className="text-3xl font-bold text-primary">Dobra</CardTitle>
-          <CardDescription>
-            {isSignUp ? 'Crie sua conta para começar' : 'Entre na sua conta'}
-          </CardDescription>
+          <CardTitle className="text-2xl font-bold text-primary" style={{ fontFamily: 'var(--font-display)' }}>
+            Dobra
+          </CardTitle>
+          <CardDescription>Entre na sua conta</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
-            {isSignUp && (
-              <Input
-                label="Nome completo"
-                type="text"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                required
-                autoComplete="name"
-              />
-            )}
             <Input
               label="E-mail"
               type="email"
@@ -68,33 +51,39 @@ function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              autoComplete={isSignUp ? 'new-password' : 'current-password'}
+              autoComplete="current-password"
+              minLength={6}
             />
             {error && (
-              <div className="text-sm text-red-600 text-center" role="alert">
+              <div className="text-sm text-band-high text-center" role="alert">
                 {error}
               </div>
             )}
             <Button type="submit" className="w-full" size="lg" loading={loading}>
-              {isSignUp ? 'Criar conta' : 'Entrar'}
+              Entrar
             </Button>
           </form>
         </CardContent>
-        <CardFooter className="flex flex-col items-center space-y-2">
-          {!isSignUp && (
-            <Link to="/reset-password" className="text-sm text-primary hover:underline font-medium">
-              Esqueci minha senha
-            </Link>
-          )}
-          <p className="text-sm text-gray-600">
-            {isSignUp ? 'Já tem conta?' : 'Não tem conta?'} {' '}
-            <button
-              type="button"
-              onClick={() => setIsSignUp(!isSignUp)}
-              className="text-primary hover:underline font-medium"
-            >
-              {isSignUp ? 'Entrar' : 'Criar conta'}
-            </button>
+        <CardFooter className="flex flex-col items-center gap-3">
+          <Link to="/reset-password" className="text-sm text-primary hover:underline font-medium">
+            Esqueci minha senha
+          </Link>
+          <div className="relative w-full">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-line-light" />
+            </div>
+            <div className="relative flex justify-center text-xs">
+              <span className="bg-white px-2 text-ink-300">ou</span>
+            </div>
+          </div>
+          <Link to="/">
+            <Button variant="outline" className="gap-2">
+              <Calculator className="h-4 w-4" />
+              Usar calculadora sem login
+            </Button>
+          </Link>
+          <p className="text-xs text-ink-300 text-center mt-2">
+            Cadastro temporariamente indisponível. Entre em contato para obter acesso.
           </p>
         </CardFooter>
       </Card>

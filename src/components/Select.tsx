@@ -12,11 +12,11 @@ interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(
   ({ className, label, error, options, placeholder, id, ...props }, ref) => {
     const selectId = id || label?.toLowerCase().replace(/\s+/g, '-');
-    
+
     return (
       <div className="w-full">
         {label && (
-          <label htmlFor={selectId} className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor={selectId} className="block text-xs font-semibold text-ink-500 mb-1.5 uppercase tracking-wider">
             {label}
           </label>
         )}
@@ -24,11 +24,12 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           ref={ref}
           id={selectId}
           className={cn(
-            'flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm',
-            'focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent',
+            'flex h-11 w-full rounded-xl border border-line-light bg-white px-3 py-2 text-sm',
+            'text-onix',
+            'focus:outline-none focus:ring-2 focus:ring-sea focus:border-transparent',
             'disabled:cursor-not-allowed disabled:opacity-50',
-            'transition-colors',
-            error && 'border-red-500 focus:ring-red-500',
+            'transition-colors duration-200',
+            error && 'border-band-high focus:ring-band-high',
             className
           )}
           aria-invalid={error ? 'true' : 'false'}
@@ -42,7 +43,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           ))}
         </select>
         {error && (
-          <p id={`${selectId}-error`} className="mt-1 text-sm text-red-600" role="alert">
+          <p id={`${selectId}-error`} className="mt-1 text-sm text-band-high" role="alert">
             {error}
           </p>
         )}
