@@ -1,14 +1,4 @@
-/**
- * Fonte única da identidade do site para SEO.
- *
- * Ao migrar para domínio próprio, troque SITE_URL aqui. Os dois arquivos
- * estáticos abaixo repetem o domínio e precisam ser atualizados junto:
- *   - public/robots.txt   (linha Sitemap:)
- *   - public/sitemap.xml  (cada <loc>)
- */
-export const SITE_URL = 'https://dobra-saa-s.vercel.app';
-export const SITE_NAME = 'Dobra';
-export const SITE_LOCALE = 'pt_BR';
+import { SITE_URL, SITE_NAME, SITE_LOCALE } from './site';
 
 const DEFAULT_TITLE = 'Calculadora de Dobras Cutâneas e % de Gordura | Dobra';
 const DEFAULT_DESCRIPTION =

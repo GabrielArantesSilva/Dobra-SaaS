@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { APP_URL } from './site';
 import type { User, Session } from '@supabase/supabase-js';
 
 export interface AuthState {
@@ -49,7 +50,7 @@ export function onAuthStateChange(callback: (event: string, session: Session | n
 
 export async function resetPassword(email: string) {
   const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${import.meta.env.VITE_APP_URL}/reset-password`,
+    redirectTo: `${APP_URL}/reset-password`,
   });
   return { data, error };
 }
