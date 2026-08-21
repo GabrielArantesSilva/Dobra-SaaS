@@ -15,7 +15,9 @@ export function Disclaimer() {
         </p>
         <p className="text-band-over/70">
           Referências: Jackson &amp; Pollock (1978), Durnin &amp; Womersley (1974),
-          Siri (1961), Brozek et al. (1963).
+          Siri (1961), Brozek et al. (1963). A conversão atribuída a Behnke é
+          oferecida sem fonte primária verificada e não deve ser usada como
+          referência clínica.
         </p>
       </div>
     </div>

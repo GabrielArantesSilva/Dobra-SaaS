@@ -135,39 +135,63 @@ export function densityToBodyFat(density: number, formula: Formula): number {
 
 export type ClassificationBand = 'low' | 'ideal' | 'overweight' | 'high';
 
-export interface ClassificationResult {
+// Só limites numéricos: cor e rótulo são exclusivos de lib/classification.ts.
+interface ClassificationRange {
   band: ClassificationBand;
-  label: string;
-  color: string;
   min?: number;
   max?: number;
 }
 
-const CLASSIFICATION_TABLE: Record<Sex, ClassificationResult[]> = {
+const CLASSIFICATION_TABLE: Record<Sex, ClassificationRange[]> = {
   male: [
-    { band: 'low', label: 'Baixo', color: '#3b82f6', max: 10 },
-    { band: 'ideal', label: 'Ideal', color: '#22c55e', min: 10, max: 15 },
-    { band: 'overweight', label: 'Sobrepeso', color: '#f59e0b', min: 15, max: 25 },
-    { band: 'high', label: 'Elevado', color: '#ef4444', min: 25 },
+    { band: 'low', max: 10 },
+    { band: 'ideal', min: 10, max: 15 },
+    { band: 'overweight', min: 15, max: 25 },
+    { band: 'high', min: 25 },
   ],
   female: [
-    { band: 'low', label: 'Baixo', color: '#3b82f6', max: 20 },
-    { band: 'ideal', label: 'Ideal', color: '#22c55e', min: 20, max: 25 },
-    { band: 'overweight', label: 'Sobrepeso', color: '#f59e0b', min: 25, max: 39 },
-    { band: 'high', label: 'Elevado', color: '#ef4444', min: 39 },
+    { band: 'low', max: 20 },
+    { band: 'ideal', min: 20, max: 25 },
+    { band: 'overweight', min: 25, max: 39 },
+    { band: 'high', min: 39 },
   ],
 };
 
-export function classifyBodyFat(bodyFat: number, sex: Sex): ClassificationResult {
+export function classifyBodyFat(bodyFat: number, sex: Sex): ClassificationBand {
   const table = CLASSIFICATION_TABLE[sex];
-  for (const band of table) {
-    const min = band.min ?? -Infinity;
-    const max = band.max ?? Infinity;
+  for (const range of table) {
+    const min = range.min ?? -Infinity;
+    const max = range.max ?? Infinity;
     if (bodyFat >= min && bodyFat < max) {
-      return band;
+      return range.band;
     }
   }
-  return table[table.length - 1];
+  return table[table.length - 1].band;
+}
+
+// Pontos de corte de IMC da OMS, convertidos para kg pela altura da pessoa.
+const BMI_CUTOFFS = { idealMin: 18.5, idealMax: 25, overweightMax: 30 };
+
+export interface WeightRange {
+  band: ClassificationBand;
+  idealMin: number;
+  idealMax: number;
+  overweightMax: number;
+}
+
+export function getWeightRange(heightCm: number, weightKg: number): WeightRange {
+  const heightM = heightCm / 100;
+  const area = heightM * heightM;
+  const idealMin = BMI_CUTOFFS.idealMin * area;
+  const idealMax = BMI_CUTOFFS.idealMax * area;
+  const overweightMax = BMI_CUTOFFS.overweightMax * area;
+
+  let band: ClassificationBand = 'high';
+  if (weightKg < idealMin) band = 'low';
+  else if (weightKg < idealMax) band = 'ideal';
+  else if (weightKg < overweightMax) band = 'overweight';
+
+  return { band, idealMin, idealMax, overweightMax };
 }
 
 export interface AssessmentInput {
@@ -182,7 +206,7 @@ export interface AssessmentInput {
 
 export interface AssessmentResult {
   bodyFat: number;
-  classification: ClassificationResult;
+  classification: ClassificationBand;
   fatMass: number;
   leanMass: number;
   bmi: number;
@@ -237,7 +261,7 @@ export const PROTOCOL_LABELS: Record<Protocol, string> = {
 export const FORMULA_LABELS: Record<Formula, string> = {
   siri: 'Siri (1961)',
   brozek: 'Brozek et al. (1963)',
-  behnke: 'Behnke (1942)',
+  behnke: 'Behnke',
 };
 
 export const SEX_LABELS: Record<Sex, string> = {

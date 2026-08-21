@@ -102,7 +102,7 @@ export async function createAssessment(
     formula: input.formula,
     folds: input.folds as any,
     body_fat_percentage: result.bodyFat,
-    classification: result.classification.band,
+    classification: result.classification,
     fat_mass: result.fatMass,
     lean_mass: result.leanMass,
     bmi: result.bmi,
