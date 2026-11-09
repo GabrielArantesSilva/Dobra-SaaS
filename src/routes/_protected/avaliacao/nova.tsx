@@ -17,8 +17,10 @@ import {
   type Sex,
   type AssessmentResult,
 } from '../../../lib/bodyfat';
+import { getBandColor, getBandLabel } from '../../../lib/classification';
 import { Button } from '../../../components/Button';
 import { BodyMap } from '../../../components/BodyMap';
+import { WeightRangeBar } from '../../../components/WeightRangeBar';
 
 export const Route = createFileRoute('/_protected/avaliacao/nova')({
   component: NovaAvaliacaoPage,
@@ -420,9 +422,9 @@ function NovaAvaliacaoPage() {
               </label>
               <div className="grid grid-cols-3 gap-2">
                 {([
-                  { value: 'siri' as Formula, label: 'Siri', year: '1961' },
-                  { value: 'brozek' as Formula, label: 'Brozek', year: '1963' },
-                  { value: 'behnke' as Formula, label: 'Behnke', year: '1942' },
+                  { value: 'siri' as Formula, label: 'Siri', note: '(1961)', verified: true },
+                  { value: 'brozek' as Formula, label: 'Brozek', note: '(1963)', verified: true },
+                  { value: 'behnke' as Formula, label: 'Behnke', note: 'não verificada', verified: false },
                 ]).map((f) => (
                   <button
                     key={f.value}
@@ -435,7 +437,12 @@ function NovaAvaliacaoPage() {
                     }`}
                   >
                     <p className="font-semibold text-onix text-sm" style={{ fontFamily: 'var(--font-display)' }}>{f.label}</p>
-                    <p className="text-xs text-ink-300 mt-0.5" style={{ fontFamily: 'var(--font-mono)' }}>({f.year})</p>
+                    <p
+                      className={`text-xs mt-0.5 ${f.verified ? 'text-ink-300' : 'text-band-over font-semibold'}`}
+                      style={{ fontFamily: 'var(--font-mono)' }}
+                    >
+                      {f.note} <span className="absolute -top-2 -right-2 rounded-full bg-band-over/30 text-xs text-band-over font-medium">não verificado</span>
+                    </p>
                   </button>
                 ))}
               </div>
@@ -606,10 +613,10 @@ function NovaAvaliacaoPage() {
 
               {/* Badge da faixa */}
               <div className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full"
-                style={{ backgroundColor: `${result.classification.color}20` }}>
-                <div className="w-2 h-2 rounded-full" style={{ backgroundColor: result.classification.color }} />
-                <span className="text-sm font-semibold" style={{ color: result.classification.color }}>
-                  {result.classification.label}
+                style={{ backgroundColor: `${getBandColor(result.classification)}20` }}>
+                <div className="w-2 h-2 rounded-full" style={{ backgroundColor: getBandColor(result.classification) }} />
+                <span className="text-sm font-semibold" style={{ color: getBandColor(result.classification) }}>
+                  {getBandLabel(result.classification)}
                 </span>
               </div>
 
@@ -627,6 +634,8 @@ function NovaAvaliacaoPage() {
                 <span>Elevado</span>
               </div>
             </div>
+
+            <WeightRangeBar heightCm={result.height} weightKg={result.weight} />
 
             {/* Métricas */}
             <div className="grid grid-cols-2 gap-3">

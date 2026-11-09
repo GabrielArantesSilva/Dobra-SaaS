@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { calculateDensity, densityToBodyFat, classifyBodyFat, calculateAssessment, PROTOCOL_FOLDS, FOLDS } from './bodyfat';
+import { calculateDensity, densityToBodyFat, classifyBodyFat, calculateAssessment, getWeightRange, PROTOCOL_FOLDS, FOLDS } from './bodyfat';
+import { getBandColor, getBandLabel } from './classification';
 
 describe('bodyfat calculations', () => {
   describe('calculateDensity', () => {
@@ -23,18 +24,56 @@ describe('bodyfat calculations', () => {
 
   describe('classifyBodyFat', () => {
     describe('male', () => {
-      it('Baixo: < 10%', () => { expect(classifyBodyFat(5, 'male').band).toBe('low'); expect(classifyBodyFat(9.9, 'male').band).toBe('low'); });
-      it('Ideal: 10–15%', () => { expect(classifyBodyFat(10, 'male').band).toBe('ideal'); expect(classifyBodyFat(12, 'male').band).toBe('ideal'); expect(classifyBodyFat(14.9, 'male').band).toBe('ideal'); });
-      it('Sobrepeso: 15–25%', () => { expect(classifyBodyFat(15, 'male').band).toBe('overweight'); expect(classifyBodyFat(20, 'male').band).toBe('overweight'); expect(classifyBodyFat(24.9, 'male').band).toBe('overweight'); });
-      it('Elevado: >= 25%', () => { expect(classifyBodyFat(25, 'male').band).toBe('high'); expect(classifyBodyFat(30, 'male').band).toBe('high'); });
+      it('Baixo: < 10%', () => { expect(classifyBodyFat(5, 'male')).toBe('low'); expect(classifyBodyFat(9.9, 'male')).toBe('low'); });
+      it('Ideal: 10–15%', () => { expect(classifyBodyFat(10, 'male')).toBe('ideal'); expect(classifyBodyFat(12, 'male')).toBe('ideal'); expect(classifyBodyFat(14.9, 'male')).toBe('ideal'); });
+      it('Sobrepeso: 15–25%', () => { expect(classifyBodyFat(15, 'male')).toBe('overweight'); expect(classifyBodyFat(20, 'male')).toBe('overweight'); expect(classifyBodyFat(24.9, 'male')).toBe('overweight'); });
+      it('Elevado: >= 25%', () => { expect(classifyBodyFat(25, 'male')).toBe('high'); expect(classifyBodyFat(30, 'male')).toBe('high'); });
     });
     describe('female', () => {
-      it('Baixo: < 20%', () => { expect(classifyBodyFat(15, 'female').band).toBe('low'); expect(classifyBodyFat(19.9, 'female').band).toBe('low'); });
-      it('Ideal: 20–25%', () => { expect(classifyBodyFat(20, 'female').band).toBe('ideal'); expect(classifyBodyFat(22, 'female').band).toBe('ideal'); expect(classifyBodyFat(24.9, 'female').band).toBe('ideal'); });
-      it('Sobrepeso: 25–39%', () => { expect(classifyBodyFat(25, 'female').band).toBe('overweight'); expect(classifyBodyFat(33, 'female').band).toBe('overweight'); expect(classifyBodyFat(38.9, 'female').band).toBe('overweight'); });
-      it('Elevado: >= 39%', () => { expect(classifyBodyFat(39, 'female').band).toBe('high'); expect(classifyBodyFat(45, 'female').band).toBe('high'); });
+      it('Baixo: < 20%', () => { expect(classifyBodyFat(15, 'female')).toBe('low'); expect(classifyBodyFat(19.9, 'female')).toBe('low'); });
+      it('Ideal: 20–25%', () => { expect(classifyBodyFat(20, 'female')).toBe('ideal'); expect(classifyBodyFat(22, 'female')).toBe('ideal'); expect(classifyBodyFat(24.9, 'female')).toBe('ideal'); });
+      it('Sobrepeso: 25–39%', () => { expect(classifyBodyFat(25, 'female')).toBe('overweight'); expect(classifyBodyFat(33, 'female')).toBe('overweight'); expect(classifyBodyFat(38.9, 'female')).toBe('overweight'); });
+      it('Elevado: >= 39%', () => { expect(classifyBodyFat(39, 'female')).toBe('high'); expect(classifyBodyFat(45, 'female')).toBe('high'); });
     });
-    it('returns correct label and color', () => { const result = classifyBodyFat(12, 'male'); expect(result.label).toBe('Ideal'); expect(result.color).toBe('#22c55e'); });
+    it('returns the band key, not a presentation object', () => { expect(classifyBodyFat(12, 'male')).toBe('ideal'); });
+
+    // O fallback cinza (#A8AA9C) denuncia band órfã em classification.ts.
+    it('every band it can return is resolvable by classification.ts', () => {
+      const samples: Array<[number, 'male' | 'female']> = [
+        [5, 'male'], [12, 'male'], [20, 'male'], [30, 'male'],
+        [15, 'female'], [22, 'female'], [30, 'female'], [45, 'female'],
+      ];
+      for (const [bodyFat, sex] of samples) {
+        const band = classifyBodyFat(bodyFat, sex);
+        expect(getBandColor(band)).not.toBe('#A8AA9C');
+        expect(getBandLabel(band)).not.toBe(band);
+      }
+    });
+  });
+
+  describe('getWeightRange', () => {
+    it('matches the 1.75m reference range (56.7–76.6 kg)', () => {
+      const r = getWeightRange(175, 70);
+      expect(r.idealMin).toBeCloseTo(56.7, 1);
+      expect(r.idealMax).toBeCloseTo(76.6, 1);
+    });
+    it('classifies by weight against the cutoffs', () => {
+      expect(getWeightRange(175, 50).band).toBe('low');
+      expect(getWeightRange(175, 70).band).toBe('ideal');
+      expect(getWeightRange(175, 80).band).toBe('overweight');
+      expect(getWeightRange(175, 100).band).toBe('high');
+    });
+    it('is boundary-inclusive at the lower edge of each band', () => {
+      const r = getWeightRange(175, 0);
+      expect(getWeightRange(175, r.idealMin).band).toBe('ideal');
+      expect(getWeightRange(175, r.idealMax).band).toBe('overweight');
+      expect(getWeightRange(175, r.overweightMax).band).toBe('high');
+    });
+    it('reuses bands that classification.ts can resolve', () => {
+      const band = getWeightRange(175, 70).band;
+      expect(getBandColor(band)).not.toBe('#A8AA9C');
+      expect(getBandLabel(band)).toBe('Ideal');
+    });
   });
 
   describe('calculateAssessment (integration)', () => {

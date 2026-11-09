@@ -12,6 +12,7 @@ import {
   type Sex,
   type AssessmentResult,
 } from '../lib/bodyfat';
+import { getBandColor, getBandLabel } from '../lib/classification';
 import { seo, canonicalUrl } from '../lib/seo';
 import { FAQ_ITEMS } from '../lib/faq';
 import { Faq } from '../components/Faq';
@@ -19,6 +20,7 @@ import { ProtocolGuide } from '../components/ProtocolGuide';
 import { Button } from '../components/Button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../components/Card';
 import { BodyMap } from '../components/BodyMap';
+import { WeightRangeBar } from '../components/WeightRangeBar';
 import { Disclaimer } from '../components/Disclaimer';
 import { LoginGate } from '../components/LoginGate';
 import { useAuth } from '../hooks/useAuth';
@@ -93,11 +95,13 @@ function ResultCard({ result }: { result: AssessmentResult }) {
             {result.bodyFat.toFixed(1)}%
           </p>
           <div className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold"
-            style={{ backgroundColor: `${band.color}20`, color: band.color }}>
-            <div className="w-2 h-2 rounded-full" style={{ backgroundColor: band.color }} />
-            {band.label}
+            style={{ backgroundColor: `${getBandColor(band)}20`, color: getBandColor(band) }}>
+            <div className="w-2 h-2 rounded-full" style={{ backgroundColor: getBandColor(band) }} />
+            {getBandLabel(band)}
           </div>
         </div>
+
+        <WeightRangeBar heightCm={result.height} weightKg={result.weight} />
 
         <div className="grid gap-3 sm:grid-cols-2">
           {[
